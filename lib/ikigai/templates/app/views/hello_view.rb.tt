@@ -1,0 +1,8 @@
+#!/usr/bin/env ruby
+# warn_indent: true
+# frozen_string_literal: true
+
+# Stampa il saluto costruito dalla pipeline di HelloController
+class HelloView < Ikigai::BaseView
+  def render = puts(ctx.greeting)
+end

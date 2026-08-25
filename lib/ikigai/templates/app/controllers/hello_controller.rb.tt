@@ -1,0 +1,18 @@
+#!/usr/bin/env ruby
+# warn_indent: true
+# frozen_string_literal: true
+
+# Comando `hello`: la pipeline costruisce il saluto, HelloView lo stampa
+class HelloController < Ikigai::BaseController
+  extend Switchyard::Organizer
+  extend Switchyard::Prelude::Result
+  include HelloActions
+
+  def self.steps
+    [
+      SayHello # E:[env]  P:[greeting]
+    ]
+  end
+
+  private_class_method :steps
+end

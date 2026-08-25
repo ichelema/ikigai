@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+# warn_indent: true
+# frozen_string_literal: true
+
+# Boot dell'app per i test: stesso avvio di app/app.rb, con APP_ENV "test"
+require "bundler/setup"
+require "switchyard"
+require "ikigai"
+
+Ikigai.root = File.expand_path("..", __dir__)
+ENV["APP_ENV"] = "test"
+Ikigai::Initialization.call

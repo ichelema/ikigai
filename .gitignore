@@ -1,0 +1,10 @@
+*.gem
+.bundle
+coverage
+doc/
+.yardoc
+.ruby-lsp/
+Gemfile.lock
+tags
+pkg
+tmp

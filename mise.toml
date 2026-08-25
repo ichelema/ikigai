@@ -1,0 +1,16 @@
+# Ambiente di sviluppo della gem Ikigai: stesso Ruby delle app che la usano.
+
+[tools]
+ruby = "4.0.1"
+
+[tasks.check]
+description = "Suite completa: rspec + rubocop (task rake di default)"
+run = "bundle exec rake"
+
+[tasks.spec]
+description = "Solo i test"
+run = "bundle exec rspec"
+
+[tasks.rubocop]
+description = "Solo il linter"
+run = "bundle exec rubocop"

@@ -1,0 +1,39 @@
+# <%= module_name %>
+
+Applicazione da terminale generata da `ikigai new <%= name %>`: CLI con GLI,
+controller/action Switchyard, view e configurazione YAML per ambiente.
+
+## Avvio
+
+```bash
+mise install
+bundle install
+mise run run -- hello --name Sphynx    # oppure: ruby app/app.rb hello --name Sphynx
+```
+
+Flag globali: `-l/--log` (debug|info|warn|error|fatal), `-e/--environment`
+(production|development), `-v/--verbose` (0|1: con 1 gli errori mostrano anche
+`location` e `detail`).
+
+## Aggiungere un comando
+
+1. Dichiara il comando in `app/app.rb` con `command :nome do |c| ... end`;
+   l'action chiama sempre `Ikigai::Application.call(@env)`.
+2. Crea `app/controllers/nome_controller.rb`: `NomeController < Ikigai::BaseController`,
+   con `extend Switchyard::Organizer`, `extend Switchyard::Prelude::Result`,
+   `include NomeActions` e la pipeline in `self.steps` (vedi `hello_controller.rb`).
+3. Crea `app/actions/nome_actions.rb` sul modello di `hello_actions.rb`.
+4. Metti una action per file in `app/actions/nome/`, e la view in
+   `app/views/nome_view.rb` (`NomeView < Ikigai::BaseView`).
+
+Il dispatch e' per convenzione sul nome: il comando `nome` cerca `NomeController`,
+che renderizza `NomeView` dentro `Layout`. Il nome della classe viene dal file
+tramite `Dry::Inflector`, che conosce gli acronimi: `read_db` => `ReadDB`.
+
+## Sviluppo
+
+```bash
+mise run spec        # test
+mise run rubocop     # linter (standard + performance + thread_safety)
+bundle exec yard doc # documentazione con la sezione Contract delle action
+```

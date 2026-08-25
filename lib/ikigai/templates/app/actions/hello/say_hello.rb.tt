@@ -1,0 +1,31 @@
+#!/usr/bin/env ruby
+# warn_indent: true
+# frozen_string_literal: true
+
+module HelloActions
+  ##
+  # Costruisce il saluto per il nome passato al comando
+  #
+  # @example promises greeting value
+  #     "Ciao Sphynx"
+  class SayHello
+    extend Switchyard::Action
+
+    # @expects env [Hash] enviroment dell'applicazione
+    expects :env
+    # @promises greeting [String] saluto da stampare
+    promises :greeting
+
+    executed do |ctx|
+      try! do
+        ctx.greeting = "Ciao #{ctx.env.dig(:command_options, :name)}"
+      end.map_err do |err|
+        ctx.fail_and_return!(
+          {message: "Non riesco a costruire il saluto: controlla il flag --name",
+           detail: err.message,
+           location: "#{__FILE__}:#{__LINE__}"}
+        )
+      end
+    end
+  end
+end

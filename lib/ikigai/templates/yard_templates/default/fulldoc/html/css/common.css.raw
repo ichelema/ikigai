@@ -1,0 +1,16 @@
+.prova {
+  background-color: #f7f7f9;
+  border-radius: 4px;
+  border: 1px solid #e1e1e8;
+}
+
+li {
+  list-style-type: square;
+}
+
+/* Freccia del toggle degli esempi: lo style.css di YARD la contiene come
+   carattere UTF-8 grezzo e senza @charset alcuni browser (Edge) la decodificano
+   in Windows-1252 mostrando mojibake. Qui la ridefiniamo come escape ASCII. */
+.tags .examples .inline p:before {
+  content: "\25B8";
+}

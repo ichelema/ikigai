@@ -1,0 +1,12 @@
+defaults: &defaults
+  app:
+    name: "<%= name %>"
+
+development:
+  <<: *defaults
+
+test:
+  <<: *defaults
+
+production:
+  <<: *defaults

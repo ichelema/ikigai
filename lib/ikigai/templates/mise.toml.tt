@@ -1,0 +1,14 @@
+[tools]
+ruby = "4.0.1"
+
+[tasks.run]
+description = "Avvia l'app: mise run run -- hello --name Sphynx"
+run = "ruby app/app.rb"
+
+[tasks.spec]
+description = "Solo i test"
+run = "bundle exec rspec"
+
+[tasks.rubocop]
+description = "Solo il linter"
+run = "bundle exec rubocop"

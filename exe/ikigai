@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+# warn_indent: true
+# frozen_string_literal: true
+
+require "ikigai"
+exit Ikigai::Generator.run(ARGV)

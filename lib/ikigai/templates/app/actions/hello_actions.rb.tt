@@ -1,0 +1,9 @@
+#!/usr/bin/env ruby
+# warn_indent: true
+# frozen_string_literal: true
+
+# Namespace delle action del comando `hello`: carica actions/hello/**/*.rb e da' `log` a ogni action
+module HelloActions
+  Dir.glob(File.join(__dir__, "hello", "**", "*.rb")) { |file| require file }
+  constants.each { |action| const_get(action).include(Ikigai::Log) }
+end

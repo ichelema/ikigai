@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+# warn_indent: true
+# frozen_string_literal: true
+
+# Cornice comune a tutte le view: intestazione col nome dell'app, corpo, chiusura
+class Layout < Ikigai::BaseView
+  def render
+    puts "== #{Ikigai::Config.app.name} =="
+    yield
+    puts "== fine =="
+  end
+end
