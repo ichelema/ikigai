@@ -6,9 +6,8 @@ controller/action Switchyard, view e configurazione YAML per ambiente.
 ## Avvio
 
 ```bash
-mise install
 bundle install
-mise run run -- hello --name Sphynx    # oppure: ruby app/app.rb hello --name Sphynx
+ruby app/app.rb hello --name Sphynx
 ```
 
 Flag globali: `-l/--log` (debug|info|warn|error|fatal), `-e/--environment`
@@ -33,6 +32,5 @@ tramite `Dry::Inflector`, che conosce gli acronimi: `read_db` => `ReadDB`.
 ## Sviluppo
 
 ```bash
-mise run spec        # test
-mise run rubocop     # linter (standard + performance + thread_safety)
+bundle exec rspec    # test
 ```

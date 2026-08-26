@@ -22,15 +22,15 @@ Finche' la gem non e' su rubygems.org, installala dal sorgente:
 ```bash
 ikigai new nome_app
 cd nome_app
-mise install && bundle install
-mise run run -- hello --name Sphynx   # oppure: ruby app/app.rb hello --name Sphynx
+bundle install
+ruby app/app.rb hello --name Sphynx
 ```
 
 `ikigai new` (nome in snake_case: `/\A[a-z][a-z0-9_]*\z/`,
 non coincidente con una costante di Ruby o dei template: `set`, `data`, `layout`... vengono
 rifiutati) copia i template della gem
 in `./nome_app/` con il comando `hello` di esempio, `config/config.yml`, `Gemfile`,
-`mise.toml`, i dotfile di rubocop e rspec. Il README dell'app spiega come aggiungere un comando.
+`.gitignore` e `.rspec`. Il README dell'app spiega come aggiungere un comando.
 
 ## Struttura di un'app
 
