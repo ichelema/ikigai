@@ -33,20 +33,17 @@ RSpec.describe Ikigai::Generator do
           app/app.rb app/controllers/hello_controller.rb app/controllers/concerns/.keep
           app/actions/hello_actions.rb app/actions/hello/say_hello.rb app/models/.keep app/services/.keep
           app/views/layout.rb app/views/hello_view.rb config/config.yml spec/spec_helper.rb
-          Gemfile mise.toml README.md .rubocop.yml .rspec .gitignore .yardopts .solargraph.yml
-          yard_templates/default/fulldoc/html/css/common.css
-          yard_templates/default/module/html/contract.erb yard_templates/default/module/setup.rb
+          Gemfile mise.toml README.md .rubocop.yml .rspec .gitignore
         ].each { |path| expect(File).to exist(File.join(app, path)), "manca #{path}" }
 
         leftovers = Dir.glob("**/*", File::FNM_DOTMATCH, base: app).grep(/\.(tt|raw)\z/)
         expect(leftovers).to be_empty
         expect(File.read(File.join(app, "app/app.rb"))).to include("module DemoApp")
         expect(File.read(File.join(app, "config/config.yml"))).to include('name: "demo_app"')
-        expect(File.read(File.join(app, ".yardopts"))).to include("--title 'DemoApp'")
-        expect(File.read(File.join(app, "yard_templates/default/module/html/contract.erb"))).to include("<%= h tag.name.to_s %>")
+        expect(File.read(File.join(app, "README.md"))).to include("# DemoApp")
         # i .raw sono byte-identici al template e nessun file esce in CRLF
-        raw = File.join(described_class::TEMPLATES, "yard_templates/default/module/html/contract.erb.raw")
-        expect(File.binread(File.join(app, "yard_templates/default/module/html/contract.erb"))).to eq File.binread(raw)
+        raw = File.join(described_class::TEMPLATES, ".rubocop.yml.raw")
+        expect(File.binread(File.join(app, ".rubocop.yml"))).to eq File.binread(raw)
         expect(File.binread(File.join(app, "app/app.rb"))).not_to include("\r")
       end
     end

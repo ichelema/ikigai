@@ -27,8 +27,6 @@ AllCops:
     - '.git/**/*'
     - '.vscode/**/*'
     - 'config/**/*'
-    # Template YARD: girano nel binding di YARD, non sono codice dell'app
-    - 'yard_templates/**/*'
   TargetRubyVersion: 4.0
   NewCops: enable
 

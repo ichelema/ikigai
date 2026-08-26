@@ -35,5 +35,4 @@ tramite `Dry::Inflector`, che conosce gli acronimi: `read_db` => `ReadDB`.
 ```bash
 mise run spec        # test
 mise run rubocop     # linter (standard + performance + thread_safety)
-bundle exec yard doc # documentazione
 ```
