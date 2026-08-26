@@ -10,8 +10,6 @@ exclude:
 - ".yardoc/**/*"
 require:
 - "switchyard"
-plugins:
-- "./solargraph-switchyard"
 domains: []
 reporters:
 - rubocop

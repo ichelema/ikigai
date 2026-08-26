@@ -30,8 +30,7 @@ mise run run -- hello --name Sphynx   # oppure: ruby app/app.rb hello --name Sph
 non coincidente con una costante di Ruby o dei template: `set`, `data`, `layout`... vengono
 rifiutati) copia i template della gem
 in `./nome_app/` con il comando `hello` di esempio, `config/config.yml`, `Gemfile`,
-`mise.toml`, i dotfile di rubocop/rspec/yard/solargraph e i plugin YARD/Solargraph per
-il contratto delle action. Il README dell'app spiega come aggiungere un comando.
+`mise.toml`, i dotfile di rubocop/rspec/yard/solargraph. Il README dell'app spiega come aggiungere un comando.
 
 ## Struttura di un'app
 

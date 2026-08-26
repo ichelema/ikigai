@@ -34,7 +34,7 @@ RSpec.describe Ikigai::Generator do
           app/actions/hello_actions.rb app/actions/hello/say_hello.rb app/models/.keep app/services/.keep
           app/views/layout.rb app/views/hello_view.rb config/config.yml spec/spec_helper.rb
           Gemfile mise.toml README.md .rubocop.yml .rspec .gitignore .yardopts .solargraph.yml
-          yard-switchyard.rb solargraph-switchyard.rb yard_templates/default/fulldoc/html/css/common.css
+          yard_templates/default/fulldoc/html/css/common.css
           yard_templates/default/module/html/contract.erb yard_templates/default/module/setup.rb
         ].each { |path| expect(File).to exist(File.join(app, path)), "manca #{path}" }
 
