@@ -7,7 +7,7 @@ require "gli"
 require "switchyard"
 require "ikigai"
 
-Ikigai.root = File.expand_path("..", __dir__)
+Ikigai.root = __dir__
 
 # Entry point GLI: flag globali, comandi e boot del framework nel blocco `pre`
 module <%= module_name %>

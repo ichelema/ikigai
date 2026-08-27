@@ -17,9 +17,9 @@ RSpec.describe Ikigai::Generator do
     status
   end
 
-  # Lancia `ruby app/app.rb ARGS` nell'app generata col Gemfile della gem
+  # Lancia `ruby demo_app.rb ARGS` nell'app generata col Gemfile della gem
   def run_app(app, *args)
-    out, err, status = Open3.capture3({"BUNDLE_GEMFILE" => gemfile}, RbConfig.ruby, "app/app.rb", *args, chdir: app)
+    out, err, status = Open3.capture3({"BUNDLE_GEMFILE" => gemfile}, RbConfig.ruby, "demo_app.rb", *args, chdir: app)
     [out.delete("\r"), err, status]
   end
 
@@ -30,7 +30,7 @@ RSpec.describe Ikigai::Generator do
 
         app = File.join(dir, "demo_app")
         %w[
-          app/app.rb app/controllers/hello_controller.rb app/controllers/concerns/.keep
+          demo_app.rb app/controllers/hello_controller.rb app/controllers/concerns/.keep
           app/actions/hello_actions.rb app/actions/hello/say_hello.rb app/models/.keep app/services/.keep
           app/views/layout.rb app/views/hello_view.rb config/config.yml spec/spec_helper.rb
           Gemfile README.md .rspec .gitignore
@@ -38,13 +38,13 @@ RSpec.describe Ikigai::Generator do
 
         leftovers = Dir.glob("**/*", File::FNM_DOTMATCH, base: app).grep(/\.(tt|raw)\z/)
         expect(leftovers).to be_empty
-        expect(File.read(File.join(app, "app/app.rb"))).to include("module DemoApp")
+        expect(File.read(File.join(app, "demo_app.rb"))).to include("module DemoApp")
         expect(File.read(File.join(app, "config/config.yml"))).to include('name: "demo_app"')
         expect(File.read(File.join(app, "README.md"))).to include("# DemoApp")
         # i .raw sono byte-identici al template e nessun file esce in CRLF
         raw = File.join(described_class::TEMPLATES, ".gitignore.raw")
         expect(File.binread(File.join(app, ".gitignore"))).to eq File.binread(raw)
-        expect(File.binread(File.join(app, "app/app.rb"))).not_to include("\r")
+        expect(File.binread(File.join(app, "demo_app.rb"))).not_to include("\r")
       end
     end
 
@@ -121,7 +121,7 @@ RSpec.describe Ikigai::Generator do
             def self.steps = [Crash]
           end
         RUBY
-        entry = File.join(app, "app/app.rb")
+        entry = File.join(app, "demo_app.rb")
         expect(File.read(entry)).to include("  pre do"), "ancora del template cambiata: aggiorna il test"
         commands = "  command(:boom) { |c| c.action { Ikigai::Application.call(@env) } }\n" \
           "  command(:crash) { |c| c.action { Ikigai::Application.call(@env) } }\n\n  pre do"

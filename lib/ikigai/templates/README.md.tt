@@ -7,16 +7,39 @@ controller/action Switchyard, view e configurazione YAML per ambiente.
 
 ```bash
 bundle install
-ruby app/app.rb hello --name Sphynx
+ruby <%= name %>.rb hello --name Sphynx
 ```
 
 Flag globali: `-l/--log` (debug|info|warn|error|fatal), `-e/--environment`
 (production|development), `-v/--verbose` (0|1: con 1 gli errori mostrano anche
 `location` e `detail`).
 
+## A cosa serve ogni cartella
+
+| Percorso | Contenuto | Quando ci metti un file |
+|---|---|---|
+| `<%= name %>.rb` | entry point GLI: flag globali, comandi, boot del framework | ogni nuovo comando va dichiarato qui |
+| `app/controllers/` | un `NomeController < Ikigai::BaseController` per comando: l'Organizer che elenca i `steps` della pipeline | per ogni comando |
+| `app/controllers/concerns/` | moduli condivisi tra piu' controller (`include` nel controller) | quando due controller ripetono lo stesso codice |
+| `app/actions/` | `nome_actions.rb`: namespace `NomeActions` che fa `require` di `actions/nome/**/*.rb` | uno per comando |
+| `app/actions/nome/` | una action Switchyard per file (`NomeActions::Passo`): un solo passo della pipeline, con `expects`/`promises` | per ogni passo del comando |
+| `app/models/` | classi `< Ikigai::BaseModel`: accesso a SQLite (`config.database.path`) | quando un comando legge o scrive il database |
+| `app/services/` | organizer e action riusabili da piu' comandi o dalla futura TUI, non legati a un controller | quando una pipeline serve a piu' comandi |
+| `app/views/` | `Layout` (intestazione, `yield`, chiusura) e una `NomeView` per comando che stampa `ctx` | quando un comando produce output |
+| `config/config.yml` | impostazioni per ambiente (`defaults`, `development`, `test`, `production`), lette da `Ikigai::Config` | per ogni valore che cambia tra ambienti |
+| `spec/` | test RSpec; `spec_helper.rb` avvia l'app con `APP_ENV=test` | per ogni action o comando |
+
+Nessun `require` nei controller: al boot `Ikigai::Initialization` registra in
+`Object.autoload` ogni `*.rb` di primo livello di queste cartelle, quindi una classe
+come `ExportCSV` in `app/services/export_csv.rb` è disponibile in tutti i controller
+al primo uso. Vincoli: solo i file di primo livello (niente sottocartelle, tranne
+`actions/nome/` che viene caricata da `nome_actions.rb`), il nome della classe
+deriva dal nome del file, e non deve coincidere con una costante di Ruby
+(`data.rb`, `set.rb`...): l'autoload verrebbe ignorato in silenzio.
+
 ## Aggiungere un comando
 
-1. Dichiara il comando in `app/app.rb` con `command :nome do |c| ... end`;
+1. Dichiara il comando in `<%= name %>.rb` con `command :nome do |c| ... end`;
    l'action chiama sempre `Ikigai::Application.call(@env)`.
 2. Crea `app/controllers/nome_controller.rb`: `NomeController < Ikigai::BaseController`,
    con `extend Switchyard::Organizer`, `extend Switchyard::Prelude::Result`,

@@ -6,7 +6,8 @@ require "erb"
 
 module Ikigai
   # `ikigai new NOME`: copia lib/ikigai/templates/ in ./NOME/ togliendo il suffisso ai file.
-  # `.tt` passa in ERB (variabili `name` e `module_name`), `.raw` viene copiato letteralmente
+  # `.tt` passa in ERB (variabili `name` e `module_name`), `.raw` viene copiato letteralmente;
+  # `%name%` nel nome del file diventa il nome dell'app (es. `%name%.rb.tt` -> `demo_app.rb`)
   class Generator
     TEMPLATES = Pathname.new(__dir__).join("templates")
     NAME = /\A[a-z][a-z0-9_]*\z/
@@ -52,7 +53,7 @@ module Ikigai
           source = TEMPLATES.join(template)
           next unless source.file?
 
-          target = Pathname.new(name).join(template.delete_suffix(".tt").delete_suffix(".raw"))
+          target = Pathname.new(name).join(template.delete_suffix(".tt").delete_suffix(".raw").sub("%name%", name))
           content = source.read
           content = ERB.new(content, trim_mode: "-").result_with_hash(vars) if template.end_with?(".tt")
           target.dirname.mkpath

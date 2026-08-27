@@ -2,7 +2,7 @@
 # warn_indent: true
 # frozen_string_literal: true
 
-# Boot dell'app per i test: stesso avvio di app/app.rb, con APP_ENV "test"
+# Boot dell'app per i test: stesso avvio di <%= name %>.rb, con APP_ENV "test"
 require "bundler/setup"
 require "switchyard"
 require "ikigai"

@@ -23,7 +23,7 @@ Finche' la gem non e' su rubygems.org, installala dal sorgente:
 ikigai new nome_app
 cd nome_app
 bundle install
-ruby app/app.rb hello --name Sphynx
+ruby nome_app.rb hello --name Sphynx
 ```
 
 `ikigai new` (nome in snake_case: `/\A[a-z][a-z0-9_]*\z/`,
@@ -35,8 +35,8 @@ in `./nome_app/` con il comando `hello` di esempio, `config/config.yml`, `Gemfil
 ## Struttura di un'app
 
 ```
+nome_app.rb                         entry point GLI (prende il nome dell'app)
 app/
-  app.rb                            entry point GLI
   controllers/hello_controller.rb   HelloController < Ikigai::BaseController
   controllers/concerns/*.rb
   actions/hello_actions.rb          module HelloActions: require di actions/hello/**/*.rb
@@ -53,11 +53,34 @@ file (`read_file.rb` => `ReadFile`, tramite `Dry::Inflector`, che conosce acroni
 come `DB` e `API`: `read_db.rb` => `ReadDB`). Il nome del file non deve coincidere
 con una costante di Ruby (`data.rb`, `set.rb`...): l'autoload verrebbe ignorato in silenzio.
 
+## A cosa serve ogni cartella
+
+| Percorso | Contenuto | Quando ci metti un file |
+|---|---|---|
+| `nome_app.rb` | entry point GLI: flag globali, comandi, boot del framework | ogni nuovo comando va dichiarato qui |
+| `app/controllers/` | un `NomeController < Ikigai::BaseController` per comando: l'Organizer che elenca i `steps` della pipeline | per ogni comando |
+| `app/controllers/concerns/` | moduli condivisi tra piu' controller (`include` nel controller) | quando due controller ripetono lo stesso codice |
+| `app/actions/` | `nome_actions.rb`: namespace `NomeActions` che fa `require` di `actions/nome/**/*.rb` | uno per comando |
+| `app/actions/nome/` | una action Switchyard per file (`NomeActions::Passo`): un solo passo della pipeline, con `expects`/`promises` | per ogni passo del comando |
+| `app/models/` | classi `< Ikigai::BaseModel`: accesso a SQLite (`config.database.path`) | quando un comando legge o scrive il database |
+| `app/services/` | organizer e action riusabili da piu' comandi o dalla futura TUI, non legati a un controller | quando una pipeline serve a piu' comandi |
+| `app/views/` | `Layout` (intestazione, `yield`, chiusura) e una `NomeView` per comando che stampa `ctx` | quando un comando produce output |
+| `config/config.yml` | impostazioni per ambiente (`defaults`, `development`, `test`, `production`), lette da `Ikigai::Config` | per ogni valore che cambia tra ambienti |
+| `spec/` | test RSpec; `spec_helper.rb` avvia l'app con `APP_ENV=test` | per ogni action o comando |
+
+Nessun `require` nei controller: al boot `Ikigai::Initialization` registra in
+`Object.autoload` ogni `*.rb` di primo livello di queste cartelle, quindi una classe
+come `ExportCSV` in `app/services/export_csv.rb` è disponibile in tutti i controller
+al primo uso. Vincoli: solo i file di primo livello (niente sottocartelle, tranne
+`actions/nome/` che viene caricata da `nome_actions.rb`), il nome della classe
+deriva dal nome del file, e non deve coincidere con una costante di Ruby
+(`data.rb`, `set.rb`...): l'autoload verrebbe ignorato in silenzio.
+
 ## Sequenza di boot
 
 ```ruby
 require "ikigai"
-Ikigai.root = File.expand_path("..", __dir__)   # cartella con app/ e config/
+Ikigai.root = __dir__                            # cartella con app/ e config/
 ENV["APP_ENV"] = "development"                    # namespace di config/config.yml
 Ikigai::Log.level = "info"
 Ikigai::Initialization.call                       # Config.load + autoload di app/**
