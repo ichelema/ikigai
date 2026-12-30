@@ -17,7 +17,7 @@ RSpec.describe Ikigai::Application do
     expect(described_class.call(env.merge(action: "run"))).to eq "hello"
   end
 
-  # NB: dry-inflector conosce acronimi di default ("DB", "API", "CSV"...):
+  # NB: Ikigai::ACRONYMS contiene "DB", "API", "CSV"...:
   # "read_db" darebbe ReadDBController, non ReadDbController
   it "traduce il nome snake_case in ReadFileController" do
     stub_const("ReadFileController", Class.new { def self.call(env:) = :letto })

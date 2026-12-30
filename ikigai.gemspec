@@ -10,8 +10,9 @@ Gem::Specification.new do |gem|
   gem.authors = ["Boscolo Michele"]
   gem.email = ["miboscol@gmail.com"]
   gem.summary = "Micro-framework MVC per applicazioni da terminale"
-  gem.description = "Ikigai organizza un'applicazione da terminale (CLI con GLI oggi, TUI domani) " \
-    "in controller, action Switchyard, view e model, con log colorato e configurazione YAML per ambiente."
+  gem.description = "Ikigai organizza un'applicazione da terminale (CLI oggi, TUI domani) " \
+    "in controller, action Switchyard, view e model, con log colorato e configurazione YAML per ambiente. " \
+    "Non ha dipendenze: usa solo la standard library."
   gem.homepage = "https://github.com/sphynx79/ikigai"
   gem.license = "MIT"
   gem.required_ruby_version = ">= 4.0.0"
@@ -21,9 +22,4 @@ Gem::Specification.new do |gem|
   gem.bindir = "exe"
   gem.executables = ["ikigai"]
   gem.require_paths = ["lib"]
-
-  gem.add_dependency "better_settings", "~> 1.0"
-  gem.add_dependency "dry-inflector", "~> 1.3"
-  gem.add_dependency "logger", "~> 1.7"
-  gem.add_dependency "pastel", "~> 0.8"
 end

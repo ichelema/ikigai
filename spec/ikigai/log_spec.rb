@@ -12,7 +12,7 @@ RSpec.describe Ikigai::Log do
     expect(klass.private_methods).to include(:log)
     expect(klass.new).not_to respond_to(:log)
     expect(klass.new.private_methods).to include(:log)
-    expect(klass.send(:log)).to be_a(Logger)
+    expect(klass.send(:log)).to be_a(Ikigai::Logger)
   end
 
   it "memoizza lo stesso Logger per classe, condiviso dalle istanze" do
@@ -34,7 +34,7 @@ RSpec.describe Ikigai::Log do
 
     described_class.level = "debug"
     logger.debug "visibile"
-    expect(described_class.level).to eq Logger::DEBUG
+    expect(described_class.level).to eq Ikigai::Logger::DEBUG
     expect(log_output).to include("visibile")
   end
 
@@ -42,6 +42,14 @@ RSpec.describe Ikigai::Log do
     klass.send(:log).info "ciao"
 
     expect(log_output).to match(/\A\d{2}-\d{2}-\d{4} \d{2}:\d{2}:\d{2} --\[INFO\]-- : ciao\n\z/)
+  end
+
+  it "colora solo se la destinazione e' un terminale" do
+    klass.send(:log).info "senza colore"
+    allow(@log_io).to receive(:tty?).and_return(true)
+    klass.send(:log).error "rosso"
+
+    expect(@log_io.string).to match(/\A\d.* : senza colore\n\e\[31;1m\d.* : rosso\n\e\[0m\z/)
   end
 
   it "su FATAL stampa solo il messaggio" do
@@ -78,6 +86,6 @@ RSpec.describe Ikigai::Log do
 
   it "level= rifiuta un livello sconosciuto senza cambiare lo stato" do
     expect { described_class.level = "verbose" }.to raise_error(ArgumentError, /verbose/)
-    expect(described_class.level).to eq Logger::INFO
+    expect(described_class.level).to eq Ikigai::Logger::INFO
   end
 end

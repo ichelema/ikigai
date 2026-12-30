@@ -39,6 +39,6 @@ RSpec.describe Ikigai::BaseModel do
     Ikigai::Config.remove_instance_variable(:@root_settings)
     Ikigai::Config.load(write_file(@dir, "config/senza_db.yml", "app:\n  name: demo\n"))
 
-    expect { described_class.new.connect }.to raise_error(BetterSettings::MissingSetting, /database/)
+    expect { described_class.new.connect }.to raise_error(Ikigai::Config::MissingSetting, /database/)
   end
 end

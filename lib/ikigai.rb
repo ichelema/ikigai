@@ -2,15 +2,12 @@
 # warn_indent: true
 # frozen_string_literal: true
 
-require "logger"
-require "dry/inflector"
-require "better_settings"
-require "pastel"
 require "ikigai/version"
 
 # Micro-framework MVC per applicazioni da terminale (CLI e TUI)
 module Ikigai
   autoload :Log, "ikigai/log"
+  autoload :Logger, "ikigai/logger"
   autoload :Config, "ikigai/config"
   autoload :Initialization, "ikigai/initialization"
   autoload :Application, "ikigai/application"
@@ -19,7 +16,10 @@ module Ikigai
   autoload :BaseView, "ikigai/base_view"
   autoload :Generator, "ikigai/generator"
 
-  # Stato globale del framework (root e inflector): l'app da terminale e' single-thread,
+  # Parole che nei nomi delle classi restano acronimi: sono quelle predefinite di dry-inflector
+  ACRONYMS = %w[API CSRF CSV DB HMAC HTTP JSON OpenSSL].to_h { [it.downcase, it] }.freeze
+
+  # Stato globale del framework (root): l'app da terminale e' single-thread,
   # il cop sulla thread safety non si applica
   # rubocop:disable ThreadSafety/ClassInstanceVariable
   class << self
@@ -33,12 +33,12 @@ module Ikigai
       @root = Pathname.new(path).expand_path
     end
 
-    # "hello_world" => "HelloWorld"
+    # "hello_world" => "HelloWorld", "read_db" => "ReadDB"
     #
     # @param name [String] nome in snake_case
     # @return [String] nome in CamelCase
     def camelize(name)
-      (@inflector ||= Dry::Inflector.new).camelize(name)
+      name.to_s.split("_").map { |word| ACRONYMS.fetch(word) { word.sub(/\A./, &:upcase) } }.join
     end
   end
   # rubocop:enable ThreadSafety/ClassInstanceVariable

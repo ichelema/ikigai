@@ -46,16 +46,8 @@ module SpecHelpers
     path
   end
 
-  # Cartella temporanea per l'app di prova. BetterSettings legge il YAML con
-  # File.open(...).read senza chiudere l'handle: su Windows la rimozione della
-  # cartella fallirebbe con EACCES, quindi prima si chiudono i file rimasti aperti
-  def with_tmpdir
-    Dir.mktmpdir do |dir|
-      yield dir
-    ensure
-      ObjectSpace.each_object(File) { |f| f.close if !f.closed? && f.path.start_with?(dir) }
-    end
-  end
+  # Cartella temporanea per l'app di prova
+  def with_tmpdir(&) = Dir.mktmpdir(&)
 end
 
 RSpec.configure do |config|
@@ -69,7 +61,7 @@ RSpec.configure do |config|
   end
 
   config.after do
-    Ikigai::Log.level = Logger::INFO
+    Ikigai::Log.level = Ikigai::Logger::INFO
     Ikigai::Log.log_destination = $stdout
     Ikigai::Log.formatter = Ikigai::Log.colored_formatter
   end
