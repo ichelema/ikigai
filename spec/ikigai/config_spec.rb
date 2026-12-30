@@ -68,7 +68,7 @@ RSpec.describe Ikigai::Config do
   it "spiega dove manca la chiave" do
     described_class.load(write_file(@dir, "altro.yml", "app:\n  name: demo\n"))
 
-    expect { described_class.app.port }.to raise_error(described_class::MissingSetting, /'port' in 'app' di .*altro\.yml/)
+    expect { described_class.app.port }.to raise_error(described_class::MissingSetting, /'port' in the 'app' section of .*altro\.yml/)
   end
 
   it "solleva MissingSetting su chiave mancante" do

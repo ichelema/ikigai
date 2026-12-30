@@ -7,7 +7,7 @@ module HelloActions
   # Costruisce il saluto per il nome passato al comando
   #
   # @example promises greeting value
-  #     "Ciao Sphynx"
+  #     "Hello, Sphynx!"
   class SayHello
     extend Switchyard::Action
 
@@ -18,10 +18,10 @@ module HelloActions
 
     executed do |ctx|
       try! do
-        ctx.greeting = "Ciao #{ctx.env.dig(:command_options, :name)}"
+        ctx.greeting = "Hello, #{ctx.env.dig(:command_options, :name)}!"
       end.map_err do |err|
         ctx.fail_and_return!(
-          {message: "Non riesco a costruire il saluto: controlla il flag --name",
+          {message: "Cannot build the greeting: check the --name option",
            detail: err.message,
            location: "#{__FILE__}:#{__LINE__}"}
         )

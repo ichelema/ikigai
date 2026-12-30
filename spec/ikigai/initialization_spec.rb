@@ -47,6 +47,6 @@ RSpec.describe Ikigai::Initialization do
   end
 
   it "solleva RuntimeError se Ikigai.root non e' impostato" do
-    expect { described_class.call }.to raise_error(RuntimeError, /Ikigai.root non impostato/)
+    expect { described_class.call }.to raise_error(RuntimeError, /Ikigai.root is not set/)
   end
 end

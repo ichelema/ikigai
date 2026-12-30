@@ -22,7 +22,7 @@ module Ikigai
     #
     # @raise [NotImplementedError]
     def render
-      raise NotImplementedError, "#{self.class}#render non implementato"
+      raise NotImplementedError, "#{self.class}#render is not implemented"
     end
   end
 end

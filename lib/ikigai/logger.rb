@@ -15,7 +15,7 @@ module Ikigai
     def self.coerce(level)
       return level if level.is_a?(Integer)
 
-      LEVELS.index(level.to_s.upcase) || raise(ArgumentError, "livello di log sconosciuto: #{level}")
+      LEVELS.index(level.to_s.upcase) || raise(ArgumentError, "unknown log level: #{level}")
     end
 
     # @return [Integer]

@@ -65,7 +65,7 @@ RSpec.describe Ikigai::BaseController do
       stub_const("HelloController", controller_with(say_hello))
 
       expect(HelloController.call(env: env)).to be_nil
-      expect(log_output).to include("--[INFO]-- : Hello eseguito correttamente")
+      expect(log_output).to include("--[INFO]-- : Hello completed successfully")
     end
 
     it "renderizza <Nome>View col context della pipeline" do
@@ -130,7 +130,7 @@ RSpec.describe Ikigai::BaseController do
       HelloController.call(env: env)
 
       expect(log_output).to include("--[INFO]-- : Hello => Salutato")
-      expect(log_output).not_to include("eseguito correttamente")
+      expect(log_output).not_to include("completed successfully")
     end
 
     it "su Success con messaggio nil (skip_remaining!) logga il successo" do
@@ -142,7 +142,7 @@ RSpec.describe Ikigai::BaseController do
       stub_const("HelloController", controller_with(skip_rest, explode))
 
       expect(HelloController.call(env: env)).to be_nil
-      expect(log_output).to include("Hello eseguito correttamente")
+      expect(log_output).to include("Hello completed successfully")
     end
   end
 

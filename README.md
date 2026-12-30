@@ -155,7 +155,7 @@ se esiste `<Nome>View`, la renderizza col context finale (dentro `Layout` se def
 
 `check_result`:
 
-- Success senza messaggio: `log.info "Hello eseguito correttamente"`;
+- Success senza messaggio: `log.info "Hello completed successfully"`;
 - Success con `ctx.succeed!("msg")`: `log.info "Hello => msg"`;
 - Failure: `log.error "Hello => message"` e `exit 2`. Con `global_options[:verbose]`
   maggiore di `"0"` il log mostra anche `location` e `detail`;
@@ -170,7 +170,7 @@ module HelloActions
   # Costruisce il saluto
   #
   # @example promises greeting value
-  #     "Ciao mondo"
+  #     "Hello, world!"
   class SayHello
     extend Switchyard::Action
 
@@ -181,10 +181,10 @@ module HelloActions
 
     executed do |ctx|
       try! do
-        ctx.greeting = "Ciao #{ctx.env.dig(:command_options, :name)}"
+        ctx.greeting = "Hello, #{ctx.env.dig(:command_options, :name)}!"
       end.map_err do |err|
         ctx.fail_and_return!(
-          {message: "Non riesco a costruire il saluto",
+          {message: "Cannot build the greeting",
            detail: err.message,
            location: "#{__FILE__}:#{__LINE__}"}
         )
@@ -208,7 +208,7 @@ class Layout < Ikigai::BaseView
   def render
     puts "== #{Ikigai::Config.app.name} =="
     yield
-    puts "== fine =="
+    puts "== end =="
   end
 end
 ```

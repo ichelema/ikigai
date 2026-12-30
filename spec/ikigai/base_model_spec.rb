@@ -32,7 +32,7 @@ RSpec.describe Ikigai::BaseModel do
 
     expect(model.connect).to be_nil
     expect(model.client).to be_nil
-    expect(model.message).to include("Non riesco a connettermi al db SQLite #{db_file}")
+    expect(model.message).to include("Cannot connect to the SQLite database #{db_file}")
   end
 
   it "propaga l'errore di configurazione se manca database" do

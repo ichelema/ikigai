@@ -31,7 +31,7 @@ RSpec.describe Ikigai::CLI do
   # Riga di comando errata: exit status 1 e messaggio su stderr
   def expect_error(message, *argv)
     status = nil
-    expect { status = run(*argv) }.to output(/\AErrore: #{message}/).to_stderr
+    expect { status = run(*argv) }.to output(/\AError: #{message}/).to_stderr
     expect(status).to eq 1
   end
 
@@ -62,13 +62,13 @@ RSpec.describe Ikigai::CLI do
   it "elenca i comandi con la descrizione" do
     [[], ["help"], ["-h"], ["--help"]].each do |argv|
       expect { expect(run(*argv)).to eq 0 }
-        .to output(/Opzioni globali:.*--log.*\n\nComandi:\n    cli_echo   Stampa l'env\n    cli_plain\n/m).to_stdout
+        .to output(/Global options:.*--log.*\n\nCommands:\n    cli_echo   Stampa l'env\n    cli_plain\n/m).to_stdout
     end
   end
 
   it "mostra l'aiuto di un comando" do
-    expect_exit(/cli_echo \[opzioni\]\n\nStampa l'env\n\nOpzioni:\n.*--name NOME.*Chi salutare/m, "cli_echo", "--help")
-    expect_exit(/cli_echo \[opzioni\]/, "help", "cli_echo")
+    expect_exit(/cli_echo \[options\]\n\nStampa l'env\n\nOptions:\n.*--name NOME.*Chi salutare/m, "cli_echo", "--help")
+    expect_exit(/cli_echo \[options\]/, "help", "cli_echo")
   end
 
   it "stampa la versione" do
@@ -76,11 +76,11 @@ RSpec.describe Ikigai::CLI do
   end
 
   it "spiega gli errori nella riga di comando" do
-    expect_error("comando sconosciuto: nope", "nope")
-    expect_error("manca l'opzione --times N", "cli_echo")
-    expect_error("argomento non previsto: extra", "cli_plain", "extra")
+    expect_error("unknown command: nope", "nope")
+    expect_error("missing option: --times N", "cli_echo")
+    expect_error("unexpected argument: extra", "cli_plain", "extra")
     expect_error("invalid argument: --times", "cli_echo", "--times", "tre")
     expect_error("invalid argument: --log", "--log", "tanto", "cli_plain")
-    expect_error("Manca l'impostazione 'staging'", "-e", "staging", "cli_plain")
+    expect_error("Missing setting 'staging'", "-e", "staging", "cli_plain")
   end
 end

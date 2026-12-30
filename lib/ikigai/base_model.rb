@@ -10,7 +10,7 @@ module Ikigai
   class BaseModel
     # @return [SQLite3::Database, nil] connessione aperta da #connect
     attr_reader :client
-    # @return [String, nil] errore di connessione in italiano
+    # @return [String, nil] errore di connessione
     attr_reader :message
 
     # Si connette al db SQLite `<root>/<Ikigai::Config.database.path>.db`
@@ -26,8 +26,8 @@ module Ikigai
       @client
     rescue SQLite3::Exception => e
       @message = <<~MESSAGE
-        Non riesco a connettermi al db SQLite #{db_path}:
-        1) Controllare che la cartella esista e che il file non sia in uso
+        Cannot connect to the SQLite database #{db_path}:
+        1) Check that the directory exists and that no other program is using the file
         #{e.message}
       MESSAGE
       @client = nil

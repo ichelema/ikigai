@@ -90,7 +90,7 @@ module Ikigai
         elsif !result.message.to_s.empty?
           log.info "#{controller} => #{result.message}"
         else
-          log.info "#{controller} eseguito correttamente"
+          log.info "#{controller} completed successfully"
         end
       end
     end

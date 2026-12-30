@@ -11,7 +11,7 @@ module Ikigai
     class << self
       # @raise [RuntimeError] se Ikigai.root non e' stato assegnato
       def call
-        raise "Ikigai.root non impostato: assegna Ikigai.root prima di Ikigai::Initialization.call" unless Ikigai.root
+        raise "Ikigai.root is not set: assign it before calling Ikigai::Initialization.call" unless Ikigai.root
 
         Config.load
         DIRS.each do |dir|

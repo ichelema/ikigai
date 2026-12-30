@@ -7,6 +7,6 @@ class Layout < Ikigai::BaseView
   def render
     puts "== #{Ikigai::Config.app.name} =="
     yield
-    puts "== fine =="
+    puts "== end =="
   end
 end

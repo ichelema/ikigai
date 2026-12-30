@@ -52,7 +52,7 @@ RSpec.describe Ikigai::Generator do
       with_tmpdir do |dir|
         Dir.chdir(dir) do
           %w[layout hello_controller class kernel].each do |name|
-            expect { expect(described_class.run(["new", name])).to eq 1 }.to output(/#{name} e' riservato/).to_stderr
+            expect { expect(described_class.run(["new", name])).to eq 1 }.to output(/#{name} is reserved/).to_stderr
           end
         end
         expect(Dir.children(dir)).to be_empty
@@ -63,9 +63,9 @@ RSpec.describe Ikigai::Generator do
       with_tmpdir do |dir|
         Dir.chdir(dir) do
           ["Demo", "1abc", ""].each do |name|
-            expect { expect(described_class.run(["new", name])).to eq 1 }.to output("Uso: ikigai new NOME_APP\n").to_stderr
+            expect { expect(described_class.run(["new", name])).to eq 1 }.to output("Usage: ikigai new APP_NAME\n").to_stderr
           end
-          expect { expect(described_class.run([])).to eq 1 }.to output(/Uso/).to_stderr
+          expect { expect(described_class.run([])).to eq 1 }.to output(/Usage/).to_stderr
         end
         expect(Dir.children(dir)).to be_empty
       end
@@ -75,7 +75,7 @@ RSpec.describe Ikigai::Generator do
       with_tmpdir do |dir|
         Dir.mkdir(File.join(dir, "demo_app"))
         Dir.chdir(dir) do
-          expect { expect(described_class.run(["new", "demo_app"])).to eq 1 }.to output(/demo_app esiste gia'/).to_stderr
+          expect { expect(described_class.run(["new", "demo_app"])).to eq 1 }.to output(/demo_app already exists/).to_stderr
         end
         expect(Dir.children(File.join(dir, "demo_app"))).to be_empty
       end
@@ -90,12 +90,12 @@ RSpec.describe Ikigai::Generator do
 
         out, err, status = run_app(app, "hello", "--name", "Sphynx")
         expect(status.exitstatus).to eq(0), err
-        expect(out).to include("Hello eseguito correttamente")
-        expect(out).to match(/== demo_app ==\nCiao Sphynx\n== fine ==\n/)
+        expect(out).to include("Hello completed successfully")
+        expect(out).to match(/== demo_app ==\nHello, Sphynx!\n== end ==\n/)
 
         out, err, status = run_app(app, "--verbose", "1", "hello")
         expect(status.exitstatus).to eq(0), err
-        expect(out).to match(/== demo_app ==\nCiao mondo\n== fine ==\n/)
+        expect(out).to match(/== demo_app ==\nHello, world!\n== end ==\n/)
 
         _out, _err, status = run_app(app, "nope")
         expect(status.exitstatus).not_to eq 0

@@ -20,15 +20,15 @@ module Ikigai
       def run(argv)
         command, name = argv
         unless command == "new" && NAME.match?(name.to_s)
-          warn "Uso: ikigai new NOME_APP"
+          warn "Usage: ikigai new APP_NAME"
           return 1
         end
         if reserved?(Ikigai.camelize(name))
-          warn "Il nome #{name} e' riservato: il modulo #{Ikigai.camelize(name)} esiste gia'"
+          warn "The name #{name} is reserved: the constant #{Ikigai.camelize(name)} already exists"
           return 1
         end
         if File.exist?(name)
-          warn "La cartella #{name} esiste gia'"
+          warn "The directory #{name} already exists"
           return 1
         end
         generate(name)

@@ -5,6 +5,7 @@
 -  L'app creata da `ikigai new` usa `Ikigai::CLI` al posto di GLI e prende Ikigai da GitHub: `bundle install` ora funziona  ( 2026-12-30 ) [ ichelema]
 -  Una chiave di configurazione mancante solleva `Ikigai::Config::MissingSetting` al posto di `BetterSettings::MissingSetting`  ( 2026-12-30 ) [ ichelema]
 -  `log` restituisce un `Ikigai::Logger`, con i metodi debug, info, warn, error, fatal e i relativi predicati  ( 2026-12-30 ) [ ichelema]
+-  I messaggi stampati da Ikigai e dall'app di `ikigai new` sono in inglese  ( 2026-12-30 ) [ ichelema]
 ### Removed
 -  Tutte le dipendenze: better_settings, dry-inflector, logger e pastel  ( 2026-12-30 ) [ ichelema]
 

@@ -29,7 +29,7 @@ module Ikigai
       end
 
       def method_missing(name, ...)
-        (@root_settings || new({}, "config/config.yml (non caricato)")).public_send(name, ...)
+        (@root_settings || new({}, "config/config.yml (not loaded)")).public_send(name, ...)
       end
 
       def respond_to_missing?(*) = false
@@ -55,7 +55,7 @@ module Ikigai
     def merge(other) = self.class.new(deep_merge(to_h, other.to_h), @parent)
 
     def method_missing(name, *)
-      raise MissingSetting, "Manca l'impostazione '#{name}' in #{@parent}"
+      raise MissingSetting, "Missing setting '#{name}' in #{@parent}"
     end
 
     def respond_to_missing?(*) = false
@@ -64,7 +64,7 @@ module Ikigai
 
     def wrap(key, value)
       case value
-      when Hash then self.class.new(value, "'#{key}' di #{@parent}")
+      when Hash then self.class.new(value, "the '#{key}' section of #{@parent}")
       when Array then value.map { wrap(key, it) }.freeze
       else value.freeze
       end

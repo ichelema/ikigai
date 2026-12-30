@@ -19,6 +19,6 @@ RSpec.describe Ikigai::BaseView do
   it "solleva NotImplementedError col nome della classe se render manca" do
     stub_const("NudaView", Class.new(described_class))
 
-    expect { NudaView.call(nil) }.to raise_error(NotImplementedError, "NudaView#render non implementato")
+    expect { NudaView.call(nil) }.to raise_error(NotImplementedError, "NudaView#render is not implemented")
   end
 end

@@ -25,7 +25,7 @@ module Ikigai
 
     def initialize(version)
       @global_options = {log: "info", environment: ENV.fetch("APP_ENV", "development"), verbose: "0"}
-      @parser = OptionParser.new("Uso: #{program} [opzioni globali] COMANDO [opzioni]")
+      @parser = OptionParser.new("Usage: #{program} [global options] COMMAND [options]")
       @parser.version = version
       add_global_options
     end
@@ -35,7 +35,7 @@ module Ikigai
       env ? Application.call(env) : puts(help)
       0
     rescue OptionParser::ParseError, Config::MissingSetting, Error => e
-      warn "Errore: #{e.message}", "Usa `#{program} --help` per l'elenco dei comandi"
+      warn "Error: #{e.message}", "Run `#{program} --help` to see the commands."
       1
     end
 
@@ -45,17 +45,17 @@ module Ikigai
     def program = File.basename($PROGRAM_NAME, ".rb")
 
     def add_global_options
-      @parser.separator "\nOpzioni globali:"
-      @parser.on("-l", "--log LIVELLO", %w[debug info warn error fatal], "Livello di log (default info)") do
+      @parser.separator "\nGlobal options:"
+      @parser.on("-l", "--log LEVEL", %w[debug info warn error fatal], "Log level (default info)") do
         @global_options[:log] = it
       end
-      @parser.on("-e", "--environment AMBIENTE", "Sezione di config.yml (default development)") do
+      @parser.on("-e", "--environment NAME", "Section of config.yml (default development)") do
         @global_options[:environment] = it
       end
-      @parser.on("-v", "--verbose LIVELLO", %w[0 1], "Con 1 gli errori mostrano file, riga e dettaglio") do
+      @parser.on("-v", "--verbose LEVEL", %w[0 1], "With 1 the errors show file, line and detail") do
         @global_options[:verbose] = it
       end
-      @parser.on("-h", "--help", "Mostra questo messaggio") { @help = true }
+      @parser.on("-h", "--help", "Show this message") { @help = true }
     end
 
     # @return [Hash, nil] env per Application.call, nil se l'utente ha chiesto l'aiuto generale
@@ -65,7 +65,7 @@ module Ikigai
       name = argv.shift
       name, argv = argv.first, ["--help"] if name == "help"
       return if @help || name.nil?
-      raise Error, "comando sconosciuto: #{name}" unless commands.include?(name)
+      raise Error, "unknown command: #{name}" unless commands.include?(name)
 
       options = command_options(name, argv)
       {controller: name, action: "call", command_options: options, global_options: @global_options}.freeze
@@ -86,10 +86,10 @@ module Ikigai
     def command_options(name, argv)
       controller = Application.controller(name)
       values = controller.options.transform_values { it[:default] }
-      parser = OptionParser.new("Uso: #{program} [opzioni globali] #{name} [opzioni]\n\n#{controller.desc}\n\nOpzioni:")
+      parser = OptionParser.new("Usage: #{program} [global options] #{name} [options]\n\n#{controller.desc}\n\nOptions:")
       controller.options.each { |key, option| parser.on(*option[:args]) { |value| values[key] = value } }
       parser.parse!(argv) # `--help` lo gestisce OptionParser: stampa l'aiuto del comando ed esce con 0
-      raise Error, "argomento non previsto: #{argv.first}" if argv.any?
+      raise Error, "unexpected argument: #{argv.first}" if argv.any?
 
       check_required(controller.options, values)
       values
@@ -99,13 +99,13 @@ module Ikigai
       missing = options.select { |key, option| option[:required] && values[key].nil? }.values
       return if missing.empty?
 
-      raise Error, "manca l'opzione #{missing.map { it[:args].grep(/\A--/).first }.join(", ")}"
+      raise Error, "missing option: #{missing.map { it[:args].grep(/\A--/).first }.join(", ")}"
     end
 
     def help
       width = commands.map(&:length).max.to_i
       rows = commands.map { "    #{it.ljust(width)}  #{Application.controller(it).desc}".rstrip }
-      "#{@parser}\nComandi:\n#{rows.join("\n")}\n\nUsa `#{program} COMANDO --help` per le opzioni di un comando"
+      "#{@parser}\nCommands:\n#{rows.join("\n")}\n\nRun `#{program} COMMAND --help` to see the options of a command."
     end
   end
 end
