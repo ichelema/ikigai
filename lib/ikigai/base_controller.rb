@@ -9,6 +9,36 @@ module Ikigai
   class BaseController
     include Ikigai::Log
 
+    # Dichiarazioni del comando, scritte una volta sola quando il file del controller viene caricato
+    # rubocop:disable ThreadSafety/ClassInstanceVariable
+    class << self
+      # Descrizione del comando, mostrata dall'aiuto di Ikigai::CLI
+      #
+      # @param text [String, nil]
+      # @return [String, nil]
+      def desc(text = nil)
+        @desc = text || @desc
+      end
+
+      # @return [Hash{Symbol => Hash}] opzioni dichiarate con `option`
+      def options
+        @options ||= {}
+      end
+
+      # Opzione del comando: l'action la legge in `ctx.env.dig(:command_options, name)`
+      #
+      # @example
+      #   option :date, "-d", "--date DATA", "Giorno del report", required: true
+      # @param name [Symbol] chiave in command_options
+      # @param args [Array] argomenti di OptionParser#on
+      # @param default [Object] valore se l'opzione manca
+      # @param required [Boolean] se true il comando non parte senza l'opzione
+      def option(name, *args, default: nil, required: false)
+        options[name] = {args: args, default: default, required: required}
+      end
+    end
+    # rubocop:enable ThreadSafety/ClassInstanceVariable
+
     class << self
       # Entry point di default: pipeline -> check_result -> view (se definita)
       #

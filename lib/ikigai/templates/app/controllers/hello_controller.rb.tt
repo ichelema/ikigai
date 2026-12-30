@@ -8,6 +8,9 @@ class HelloController < Ikigai::BaseController
   extend Switchyard::Prelude::Result
   include HelloActions
 
+  desc "Stampa un saluto"
+  option :name, "-n", "--name NOME", "Chi salutare", default: "mondo"
+
   def self.steps
     [
       SayHello # E:[env]  P:[greeting]

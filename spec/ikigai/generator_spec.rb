@@ -7,7 +7,7 @@ require "open3"
 # Il generatore scrive in ./NOME: i test entrano nella tmpdir con Dir.chdir, rspec e' single-thread
 # rubocop:disable ThreadSafety/DirChdir
 RSpec.describe Ikigai::Generator do
-  # Gemfile della gem: fornisce gli, switchyard e ikigai (path locale) all'app generata
+  # Gemfile della gem: fornisce switchyard e ikigai (path locale) all'app generata
   let(:gemfile) { File.expand_path("../../Gemfile", __dir__) }
 
   # Esegue `ikigai new NOME` dentro `dir`, senza sporcare lo stdout dei test
@@ -102,7 +102,7 @@ RSpec.describe Ikigai::Generator do
       end
     end
 
-    it "porta alla shell exit 2 su Failure ed exit 1 su eccezione, senza l'errore generico di GLI" do
+    it "trova da solo i controller nuovi e porta alla shell exit 2 su Failure ed exit 1 su eccezione" do
       with_tmpdir do |dir|
         generate(dir, "demo_app")
         app = File.join(dir, "demo_app")
@@ -121,11 +121,6 @@ RSpec.describe Ikigai::Generator do
             def self.steps = [Crash]
           end
         RUBY
-        entry = File.join(app, "demo_app.rb")
-        expect(File.read(entry)).to include("  pre do"), "ancora del template cambiata: aggiorna il test"
-        commands = "  command(:boom) { |c| c.action { Ikigai::Application.call(@env) } }\n" \
-          "  command(:crash) { |c| c.action { Ikigai::Application.call(@env) } }\n\n  pre do"
-        File.write(entry, File.read(entry).sub("  pre do", commands))
 
         out, err, status = run_app(app, "boom")
         expect(status.exitstatus).to eq 2

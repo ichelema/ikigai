@@ -1,6 +1,8 @@
 # Ikigai
 
-Micro-framework MVC per applicazioni da terminale: oggi CLI con GLI, domani TUI.
+Micro-framework MVC per applicazioni da terminale: oggi CLI, domani TUI. Non ha
+dipendenze: usa solo la standard library di Ruby.
+
 Organizza l'app in controller (pipeline di action Switchyard), view, model SQLite,
 con log colorato e configurazione YAML per ambiente.
 
@@ -8,12 +10,11 @@ con log colorato e configurazione YAML per ambiente.
 
 ```ruby
 # Gemfile dell'app
-gem "ikigai", "~> 0.1"
-gem "gli", "~> 2.22"
+gem "ikigai", github: "ichelema/ikigai"
 gem "switchyard", "~> 7.0"
 ```
 
-Finche' la gem non e' su rubygems.org, installala dal sorgente:
+La gem non e' ancora su rubygems.org. Per avere il comando `ikigai`, installala dal sorgente:
 `gem build ikigai.gemspec && gem install ikigai-0.1.0.gem`, oppure nel Gemfile
 `gem "ikigai", path: "/percorso/di/Ikigai"`.
 
@@ -35,7 +36,7 @@ in `./nome_app/` con il comando `hello` di esempio, `config/config.yml`, `Gemfil
 ## Struttura di un'app
 
 ```
-nome_app.rb                         entry point GLI (prende il nome dell'app)
+nome_app.rb                         entry point (prende il nome dell'app)
 app/
   controllers/hello_controller.rb   HelloController < Ikigai::BaseController
   controllers/concerns/*.rb
@@ -49,15 +50,16 @@ config/config.yml                   defaults + development/production
 ```
 
 Le classi sotto `app/` sono costanti top-level, senza namespace: il nome viene dal
-file (`read_file.rb` => `ReadFile`, tramite `Dry::Inflector`, che conosce acronimi
-come `DB` e `API`: `read_db.rb` => `ReadDB`). Il nome del file non deve coincidere
+file (`read_file.rb` => `ReadFile`, con gli acronimi
+`API`, `CSRF`, `CSV`, `DB`, `HMAC`, `HTTP`, `JSON`, `OpenSSL`
+in maiuscolo: `read_db.rb` => `ReadDB`). Il nome del file non deve coincidere
 con una costante di Ruby (`data.rb`, `set.rb`...): l'autoload verrebbe ignorato in silenzio.
 
 ## A cosa serve ogni cartella
 
 | Percorso | Contenuto | Quando ci metti un file |
 |---|---|---|
-| `nome_app.rb` | entry point GLI: flag globali, comandi, boot del framework | ogni nuovo comando va dichiarato qui |
+| `nome_app.rb` | entry point: avvia `Ikigai::CLI`, che trova i comandi da solo | mai: un nuovo comando e' un nuovo controller |
 | `app/controllers/` | un `NomeController < Ikigai::BaseController` per comando: l'Organizer che elenca i `steps` della pipeline | per ogni comando |
 | `app/controllers/concerns/` | moduli condivisi tra piu' controller (`include` nel controller) | quando due controller ripetono lo stesso codice |
 | `app/actions/` | `nome_actions.rb`: namespace `NomeActions` che fa `require` di `actions/nome/**/*.rb` | uno per comando |
@@ -76,7 +78,45 @@ al primo uso. Vincoli: solo i file di primo livello (niente sottocartelle, trann
 deriva dal nome del file, e non deve coincidere con una costante di Ruby
 (`data.rb`, `set.rb`...): l'autoload verrebbe ignorato in silenzio.
 
+## Riga di comando
+
+L'entry point dell'app chiama `Ikigai::CLI`:
+
+```ruby
+exit Ikigai::CLI.run(ARGV, root: __dir__, version: "0.1.0")
+```
+
+Ogni `app/controllers/<nome>_controller.rb` e' il comando `<nome>`. La descrizione e le
+opzioni si dichiarano nel controller; gli argomenti di `option` sono quelli di
+`OptionParser#on`, piu' `default:` e `required:`:
+
+```ruby
+class ReportController < Ikigai::BaseController
+  extend Switchyard::Organizer
+  include ReportActions
+
+  desc "Stampa il report del giorno"
+  option :date, "-d", "--date DATA", "Giorno del report", required: true
+  option :copies, "-c", "--copies N", Integer, "Numero di copie", default: 1
+  # ...
+end
+```
+
+Un'action legge il valore con `ctx.env.dig(:command_options, :date)`.
+
+```bash
+ruby nome_app.rb --help                  # comandi e opzioni globali
+ruby nome_app.rb report --help           # opzioni del comando
+ruby nome_app.rb --log debug report --date 30/12/2026
+```
+
+Le opzioni globali vanno prima del comando: `-l/--log`, `-e/--environment` (sezione di
+`config.yml`, default `APP_ENV` o `development`) e `-v/--verbose` (0|1). Una riga di
+comando errata esce con 1, una pipeline fallita con 2.
+
 ## Sequenza di boot
+
+`Ikigai::CLI` esegue questi passi. Chi usa un altro parser, per esempio GLI, li chiama da se':
 
 ```ruby
 require "ikigai"
@@ -193,14 +233,15 @@ la porta l'app.
 ## Log
 
 `include Ikigai::Log` da' `log` privato a livello di classe e di istanza, un Logger
-memoizzato per classe. `Ikigai::Log.level=`, `log_destination=` e `formatter=`
-aggiornano anche i logger gia' creati. Il formatter di default e' colorato:
+memoizzato per classe (`Ikigai::Logger`). `Ikigai::Log.level=`, `log_destination=` e `formatter=`
+aggiornano anche i logger gia' creati. Il formatter di default colora
+l'output se la destinazione e' un terminale e `NO_COLOR` non e' impostata:
 `dd-mm-yyyy HH:MM:SS --[INFO]-- : msg`; FATAL stampa solo il messaggio.
 
 ## Config
 
-`Ikigai::Config` (BetterSettings) legge `<root>/config/config.yml` nel namespace
-`ENV["APP_ENV"]` (tutto il file se non impostato); se il file manca non solleva.
+`Ikigai::Config` legge `<root>/config/config.yml` nel namespace `ENV["APP_ENV"]`
+(tutto il file se non impostato); se il file manca non solleva. Il file passa prima in ERB.
 
 ```yaml
 defaults: &defaults
@@ -216,7 +257,7 @@ production:
 
 ```ruby
 Ikigai::Config.app.name        # => "nome_app"
-Ikigai::Config.non_esiste      # => BetterSettings::MissingSetting
+Ikigai::Config.non_esiste      # => Ikigai::Config::MissingSetting
 ```
 
 ## Sviluppo della gem

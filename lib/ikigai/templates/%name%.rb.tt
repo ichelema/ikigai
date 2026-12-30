@@ -2,55 +2,14 @@
 # warn_indent: true
 # frozen_string_literal: true
 
+ENV["BUNDLE_GEMFILE"] ||= File.expand_path("Gemfile", __dir__)
 require "bundler/setup"
-require "gli"
 require "switchyard"
 require "ikigai"
 
-Ikigai.root = __dir__
-
-# Entry point GLI: flag globali, comandi e boot del framework nel blocco `pre`
 module <%= module_name %>
-  include GLI::App
-  extend self
-
-  program_desc "Applicazione da terminale <%= name %>"
-  version "0.1.0"
-  subcommand_option_handling :normal
-  arguments :strict
-
-  desc "Livello di log [debug, info, warn, error, fatal]"
-  default_value "info"
-  flag %i[l log], must_match: %w[debug info warn error fatal]
-
-  desc "Ambiente [production, development]"
-  default_value "development"
-  flag %i[e environment], must_match: %w[production development]
-
-  desc "Dettaglio degli errori [0, 1]"
-  default_value "0"
-  flag %i[v verbose], must_match: %w[0 1]
-
-  desc "Stampa un saluto"
-  command :hello do |c|
-    c.desc "Chi salutare"
-    c.default_value "mondo"
-    c.flag %i[n name]
-
-    c.action { Ikigai::Application.call(@env) }
-  end
-
-  # `exit 1`/`exit 2` di Ikigai::BaseController devono arrivare alla shell:
-  # GLI altrimenti li cattura, stampa "error: exit" ed esce con 1
-  on_error { |ex| ex.is_a?(SystemExit) ? raise(ex) : true }
-
-  pre do |global, command, options, _args|
-    ENV["APP_ENV"] = global[:environment]
-    Ikigai::Log.level = global[:log]
-    Ikigai::Initialization.call
-    @env = {controller: command.name.to_s, action: "call", command_options: options, global_options: global}.freeze
-    true
-  end
-
-  exit run(ARGV) if $PROGRAM_NAME == __FILE__
+  VERSION = "0.1.0"
 end
+
+# Ogni controller di app/controllers e' un comando: `ruby <%= name %>.rb --help` li elenca
+exit Ikigai::CLI.run(ARGV, root: __dir__, version: <%= module_name %>::VERSION) if $PROGRAM_NAME == __FILE__

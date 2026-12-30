@@ -19,7 +19,6 @@ group :development, :test do
   gem "yard", "~> 0.9.37", require: false
   gem "redcarpet", "~> 3.6.1", require: false
   # Solo per i test: controller/action come nell'app generata e model SQLite
-  gem "gli", "~> 2.22", require: false
   gem "switchyard", "~> 7.0", require: false
   gem "sqlite3", "~> 2.9", require: false
 end

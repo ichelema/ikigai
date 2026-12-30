@@ -6,6 +6,7 @@ require "ikigai/version"
 
 # Micro-framework MVC per applicazioni da terminale (CLI e TUI)
 module Ikigai
+  autoload :CLI, "ikigai/cli"
   autoload :Log, "ikigai/log"
   autoload :Logger, "ikigai/logger"
   autoload :Config, "ikigai/config"

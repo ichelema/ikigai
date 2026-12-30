@@ -6,8 +6,8 @@ ruby ">=4.0.1"
 
 source "https://rubygems.org"
 
-gem "gli", "~>2.22"
-gem "ikigai", "~>0.1"
+# Ikigai non e' ancora su rubygems.org
+gem "ikigai", github: "ichelema/ikigai"
 gem "switchyard", "~>7.0"
 
 group :development, :test do

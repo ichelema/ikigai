@@ -1,6 +1,6 @@
 # <%= module_name %>
 
-Applicazione da terminale generata da `ikigai new <%= name %>`: CLI con GLI,
+Applicazione da terminale generata da `ikigai new <%= name %>`: riga di comando,
 controller/action Switchyard, view e configurazione YAML per ambiente.
 
 ## Avvio
@@ -10,15 +10,16 @@ bundle install
 ruby <%= name %>.rb hello --name Sphynx
 ```
 
-Flag globali: `-l/--log` (debug|info|warn|error|fatal), `-e/--environment`
-(production|development), `-v/--verbose` (0|1: con 1 gli errori mostrano anche
+`ruby <%= name %>.rb --help` elenca i comandi. Le opzioni globali vanno prima del
+comando: `-l/--log` (debug|info|warn|error|fatal), `-e/--environment` (sezione di
+`config/config.yml`), `-v/--verbose` (0|1: con 1 gli errori mostrano anche
 `location` e `detail`).
 
 ## A cosa serve ogni cartella
 
 | Percorso | Contenuto | Quando ci metti un file |
 |---|---|---|
-| `<%= name %>.rb` | entry point GLI: flag globali, comandi, boot del framework | ogni nuovo comando va dichiarato qui |
+| `<%= name %>.rb` | entry point: avvia `Ikigai::CLI`, che trova i comandi da solo | mai: un nuovo comando e' un nuovo controller |
 | `app/controllers/` | un `NomeController < Ikigai::BaseController` per comando: l'Organizer che elenca i `steps` della pipeline | per ogni comando |
 | `app/controllers/concerns/` | moduli condivisi tra piu' controller (`include` nel controller) | quando due controller ripetono lo stesso codice |
 | `app/actions/` | `nome_actions.rb`: namespace `NomeActions` che fa `require` di `actions/nome/**/*.rb` | uno per comando |
@@ -39,18 +40,18 @@ deriva dal nome del file, e non deve coincidere con una costante di Ruby
 
 ## Aggiungere un comando
 
-1. Dichiara il comando in `<%= name %>.rb` con `command :nome do |c| ... end`;
-   l'action chiama sempre `Ikigai::Application.call(@env)`.
-2. Crea `app/controllers/nome_controller.rb`: `NomeController < Ikigai::BaseController`,
+1. Crea `app/controllers/nome_controller.rb`: `NomeController < Ikigai::BaseController`,
    con `extend Switchyard::Organizer`, `extend Switchyard::Prelude::Result`,
-   `include NomeActions` e la pipeline in `self.steps` (vedi `hello_controller.rb`).
-3. Crea `app/actions/nome_actions.rb` sul modello di `hello_actions.rb`.
-4. Metti una action per file in `app/actions/nome/`, e la view in
+   `include NomeActions`, la descrizione con `desc`, le opzioni con `option` e la
+   pipeline in `self.steps` (vedi `hello_controller.rb`).
+2. Crea `app/actions/nome_actions.rb` sul modello di `hello_actions.rb`.
+3. Metti una action per file in `app/actions/nome/`, e la view in
    `app/views/nome_view.rb` (`NomeView < Ikigai::BaseView`).
 
 Il dispatch e' per convenzione sul nome: il comando `nome` cerca `NomeController`,
-che renderizza `NomeView` dentro `Layout`. Il nome della classe viene dal file
-tramite `Dry::Inflector`, che conosce gli acronimi: `read_db` => `ReadDB`.
+che renderizza `NomeView` dentro `Layout`. Il nome della classe viene dal file,
+con gli acronimi `API`, `CSRF`, `CSV`, `DB`, `HMAC`, `HTTP`, `JSON`, `OpenSSL`
+in maiuscolo: `read_db` => `ReadDB`.
 
 ## Sviluppo
 
